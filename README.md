@@ -62,8 +62,8 @@ Edits are broadcasted to all users in that room, and every few seconds, data is 
 ### 1️⃣ Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/manydoc.git
-cd manydoc
+git clone https://github.com/Varshanth2025/Manydoc.git
+cd Manydoc
 ```
 
 ### 2️⃣ Install Dependencies
