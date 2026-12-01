@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 const Document = require("./Document");
+
+// Socket.IO server managing real-time collaborative editing rooms on port 3001
 const io = require("socket.io")(3001, {
   cors: {
     origin: "http://localhost:3000",
@@ -17,6 +19,7 @@ const defaultValue = "";
 io.on("connection", (socket) => {
   console.log("New client connected");
 
+  // Clients join a room per documentId so deltas broadcast only to co-editors
   socket.on("get-document", async (documentId) => {
     if (!documentId) return;
 
@@ -39,6 +42,7 @@ io.on("connection", (socket) => {
   });
 });
 
+/** Look up a document by UUID or initialize an empty one on first open */
 async function findOrCreateDocument(id) {
   if (id == null) return;
 
