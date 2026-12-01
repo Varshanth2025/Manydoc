@@ -7,6 +7,10 @@ import {
 } from "react-router-dom";
 import { v4 as uuidV4 } from "uuid";
 
+/**
+ * Root router: visiting "/" generates a fresh document UUID and redirects
+ * to `/documents/:id` for immediate collaborative editing.
+ */
 function App() {
   return (
     <Router>

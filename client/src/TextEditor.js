@@ -4,6 +4,7 @@ import "quill/dist/quill.snow.css";
 import { io } from "socket.io-client";
 import { useParams } from "react-router-dom";
 
+// Auto-save interval for persisting editor state to MongoDB
 const SAVE_INTERVAL_MS = 2000;
 
 export const TOOLBAR_OPTIONS = [
@@ -17,12 +18,18 @@ export const TOOLBAR_OPTIONS = [
   ["image", "blockquote", "code-block"],
   ["clean"],
 ];
+/**
+ * Collaborative Quill rich-text editor backed by Socket.IO.
+ * Syncs local user deltas to peers in the same document room and
+ * periodically persists full Quill contents.
+ */
 const TextEditor = () => {
   const { id: documentId } = useParams();
   const [socket, setSocket] = useState();
   const [quill, setQuill] = useState();
   console.log(documentId);
 
+  // Establish WebSocket connection to the collaboration server
   useEffect(() => {
     const s = io("http://localhost:3001", { transports: ["websocket"] });
     s.on("connect", () => {
@@ -67,6 +74,7 @@ const TextEditor = () => {
     };
   }, [socket, quill]);
 
+  // Only broadcast local edits (`source === "user"`) to avoid echoing remote deltas
   useEffect(() => {
     if (socket == null || quill == null) return;
     const handler = (delta, oldDelta, source) => {
@@ -79,6 +87,7 @@ const TextEditor = () => {
     };
   }, [socket, quill]);
 
+  // Mount Quill inside a callback ref so StrictMode cleanup stays deterministic
   const wrapperRef = useCallback((wrapper) => {
     if (wrapper === null) return;
     wrapper.innerHTML = "";
